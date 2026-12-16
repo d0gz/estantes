@@ -86,6 +86,40 @@ final class BibliotecaRepositorioCoreDataTests: XCTestCase {
         XCTAssertEqual(lidas, [Categoria(id: id, nome: "Antiga", cor: .cinza)])
     }
 
+    // F4 da 3.1: o tipo do livro no Core Data.
+
+    /// Pega um erro na gravação do `tipo`: o banco cai no padrão "juridico" e o livro voltaria jurídico.
+    func testLivroGeralIdaEVolta() async throws {
+        let estante = try await novaEstante()
+        let livro = Livro(estanteId: estante.id, titulo: "Dom Casmurro", tipo: .geral, adicionadoEm: data)
+
+        try await repositorio.salvar(livro)
+        let lido = try await repositorio.livro(id: livro.id)
+
+        XCTAssertEqual(lido?.tipo, .geral)
+    }
+
+    /// Um tipo gravado que o enum não conhece (um banco de versão mais nova) vira jurídico na leitura, em vez de
+    /// derrubar a lista. Decidido no PLANO (3.1): no Core Data, desconhecido = `juridico`.
+    func testTipoDesconhecidoNoBancoViraJuridico() async throws {
+        let estante = try await novaEstante()
+        let livro = Livro(estanteId: estante.id, titulo: "Revista", tipo: .geral, adicionadoEm: data)
+        try await repositorio.salvar(livro)
+
+        let contexto = persistencia.container.newBackgroundContext()
+        try await contexto.perform {
+            let pedido = NSFetchRequest<LivroMO>(entityName: "Livro")
+            pedido.predicate = NSPredicate(format: "id == %@", livro.id as CVarArg)
+            let gravado = try XCTUnwrap(contexto.fetch(pedido).first)
+            gravado.tipo = "revista"
+            try contexto.save()
+        }
+
+        let lido = try await repositorio.livro(id: livro.id)
+
+        XCTAssertEqual(lido?.tipo, .juridico)
+    }
+
     func testLivroCompletoIdaEVolta() async throws {
         let estante = try await novaEstante()
         let categoria = Categoria(nome: "Contratos", cor: .vermelho)

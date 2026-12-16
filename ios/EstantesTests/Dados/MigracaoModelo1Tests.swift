@@ -27,6 +27,9 @@ final class MigracaoModelo1Tests: XCTestCase {
         )
         pasta = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: pasta, withIntermediateDirectories: true)
+        // Registrado logo depois de criar a pasta: limpa também se o resto do setUp falhar.
+        let pastaCriada = pasta!
+        addTeardownBlock { try? FileManager.default.removeItem(at: pastaCriada) }
         let copia = pasta.appendingPathComponent("Estantes.sqlite")
         try FileManager.default.copyItem(at: original, to: copia)
 
@@ -37,7 +40,6 @@ final class MigracaoModelo1Tests: XCTestCase {
     override func tearDownWithError() throws {
         repositorio = nil
         persistencia = nil
-        try? FileManager.default.removeItem(at: pasta)
     }
 
     func testEstanteECategoriaSobrevivem() async throws {
