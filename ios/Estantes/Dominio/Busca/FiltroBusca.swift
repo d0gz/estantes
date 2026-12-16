@@ -1,6 +1,6 @@
 import Foundation
 
-/// Os filtros da busca (as chips): autor, editora, faixa de anos, estantes, prefixo de CDDir e categorias.
+/// Os filtros da busca (as chips): autor, editora, faixa de anos, estantes, prefixo de CDDir, categorias e tipo do livro.
 ///
 /// Dimensões diferentes combinam com E; dentro de estantes e de categorias vale OU ("qualquer destas").
 /// Opcional `nil`, texto em branco e conjunto vazio significam "sem filtro" naquela dimensão.
@@ -20,6 +20,8 @@ struct FiltroBusca: Equatable {
     /// "341.1" aceita "341.12": na classificação decimal, o prefixo é o assunto mais geral.
     var prefixoCDDir: String?
     var categoriaIds: Set<UUID>
+    /// Jurídico ou geral; `nil` é "Todos" na tela.
+    var tipo: TipoDeLivro?
 
     init(
         autor: String? = nil,
@@ -28,7 +30,8 @@ struct FiltroBusca: Equatable {
         anoMaximo: Int? = nil,
         estanteIds: Set<UUID> = [],
         prefixoCDDir: String? = nil,
-        categoriaIds: Set<UUID> = []
+        categoriaIds: Set<UUID> = [],
+        tipo: TipoDeLivro? = nil
     ) {
         self.autor = autor
         self.editora = editora
@@ -37,6 +40,7 @@ struct FiltroBusca: Equatable {
         self.estanteIds = estanteIds
         self.prefixoCDDir = prefixoCDDir
         self.categoriaIds = categoriaIds
+        self.tipo = tipo
     }
 
     /// Nenhuma dimensão ligada: aceita qualquer livro.
@@ -55,7 +59,8 @@ struct FiltroBusca: Equatable {
             anoMaximo: anoMaximo,
             estanteIds: estanteIds,
             prefixoCDDir: FiltroBusca.semEspacos(prefixoCDDir),
-            categoriaIds: categoriaIds
+            categoriaIds: categoriaIds,
+            tipo: tipo
         )
     }
 
@@ -69,6 +74,7 @@ struct FiltroBusca: Equatable {
         let estanteIds: Set<UUID>
         let prefixoCDDir: String?
         let categoriaIds: Set<UUID>
+        let tipo: TipoDeLivro?
 
         var estaVazio: Bool {
             termosDoAutor.isEmpty
@@ -78,6 +84,7 @@ struct FiltroBusca: Equatable {
                 && estanteIds.isEmpty
                 && prefixoCDDir == nil
                 && categoriaIds.isEmpty
+                && tipo == nil
         }
 
         func aceita(_ livro: Livro) -> Bool {
@@ -103,6 +110,9 @@ struct FiltroBusca: Equatable {
                 }
             }
             if !categoriaIds.isEmpty, categoriaIds.isDisjoint(with: livro.categoriaIds) {
+                return false
+            }
+            if let tipoProcurado = tipo, livro.tipo != tipoProcurado {
                 return false
             }
             return true
