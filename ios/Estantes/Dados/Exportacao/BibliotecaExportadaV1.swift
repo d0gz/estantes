@@ -163,6 +163,8 @@ private struct LivroDTO: Codable {
     let cddirCaminho: [String]
     let urn: String?
     let origem: String
+    /// Opcional só para LER backups anteriores à 3.1 (ausente = `juridico`); ao gravar, sempre tem valor.
+    let tipo: String?
     let prateleira: String?
     let categoriaIds: [UUID]
     let itensSumario: [ItemSumarioDTO]
@@ -190,6 +192,7 @@ private struct LivroDTO: Codable {
         cddirCaminho = livro.cddirCaminho
         urn = livro.urn
         origem = livro.origem.rawValue
+        tipo = livro.tipo.rawValue
         prateleira = livro.prateleira
         categoriaIds = livro.categoriaIds.sorted { $0.uuidString < $1.uuidString }
         itensSumario = livro.itensSumario.map(ItemSumarioDTO.init)
@@ -203,7 +206,9 @@ private struct LivroDTO: Codable {
             editora: editora, local: local, edicao: edicao, volume: volume, volumeRotulo: volumeRotulo,
             parte: parte, serie: serie, artigosInicio: artigosInicio, artigosFim: artigosFim, ano: ano,
             isbn13: isbn13, paginas: paginas, cddir: cddir, cddirCaminho: cddirCaminho, urn: urn,
-            origem: try valor(origem, de: OrigemLivro.self), prateleira: prateleira,
+            origem: try valor(origem, de: OrigemLivro.self),
+            tipo: try tipo.map { try valor($0, de: TipoDeLivro.self) } ?? .juridico,
+            prateleira: prateleira,
             categoriaIds: Set(categoriaIds), itensSumario: try itensSumario.map { try $0.item() },
             adicionadoEm: adicionadoEm
         )

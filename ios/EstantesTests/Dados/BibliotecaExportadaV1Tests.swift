@@ -157,6 +157,43 @@ final class BibliotecaExportadaV1Tests: XCTestCase {
         }
     }
 
+    // MARK: Tipo do livro (F2 da 3.1; decisão de 06/11: sempre gravado, ausente = juridico, desconhecido rejeita)
+
+    /// O `jsonV1` acima é um backup anterior à 3.1: não tem a chave `tipo`.
+    func testArquivoSemTipoEntraComoJuridico() throws {
+        let conteudo = try decodificar(jsonV1)
+        XCTAssertEqual(conteudo.livros.map(\.tipo), [.juridico])
+    }
+
+    func testTipoDesconhecidoTornaOArquivoInvalido() {
+        let json = jsonV1.replacingOccurrences(of: "\"origem\": \"lexml\",", with: "\"origem\": \"lexml\", \"tipo\": \"revista\",")
+        XCTAssertThrowsError(try decodificar(json)) { erro in
+            XCTAssertEqual(erro as? ErroDeImportacao, .arquivoInvalido)
+        }
+    }
+
+    func testLivroGeralIdaEVolta() throws {
+        let conteudo = ConteudoDaBiblioteca(
+            estantes: [Estante(id: idEscritorio, nome: "Escritório", criadaEm: Date(timeIntervalSince1970: 1_790_845_200))],
+            livros: [Livro(id: idTomo48, estanteId: idEscritorio, titulo: "Dom Casmurro", tipo: .geral,
+                           adicionadoEm: Date(timeIntervalSince1970: 1_792_594_603))]
+        )
+        XCTAssertEqual(try codificador.decodificar(codificador.codificar(conteudo)).livros.map(\.tipo), [.geral])
+    }
+
+    /// Sempre gravado, mesmo no padrão: o arquivo não depende de quem o lê saber qual é o padrão.
+    func testTipoJuridicoTambemVaiParaOArquivo() throws {
+        let conteudo = ConteudoDaBiblioteca(
+            estantes: [Estante(id: idEscritorio, nome: "Escritório", criadaEm: Date(timeIntervalSince1970: 1_790_845_200))],
+            livros: [Livro(id: idTomo48, estanteId: idEscritorio, titulo: "Sem nada",
+                           adicionadoEm: Date(timeIntervalSince1970: 1_792_594_603))]
+        )
+
+        let texto = String(decoding: try codificador.codificar(conteudo), as: UTF8.self)
+
+        XCTAssertNotNil(texto.range(of: #""tipo"\s*:\s*"juridico""#, options: .regularExpression))
+    }
+
     func testTextoQueNaoEhJSONTornaOArquivoInvalido() {
         XCTAssertThrowsError(try decodificar("não sou um backup")) { erro in
             XCTAssertEqual(erro as? ErroDeImportacao, .arquivoInvalido)
