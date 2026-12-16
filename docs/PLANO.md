@@ -934,8 +934,8 @@ ou com `xcrun simctl addmedia booted foto.jpg`.
 - **Cópia em memória:** uma por página, no maior dos dois tamanhos (1200 px ou o do Gemini, a medir na 3.2), e a outra deriva
   dela. Assim a estrela pode ir para qualquer foto, mesmo com a original já solta.
 - **Foto gravada:** só a foto do livro, a 1200 px / JPEG 0,8 (13/10). `fotoMiniatura` já usa armazenamento externo
-  (`allowsExternalBinaryDataStorage`), então isso não muda. A 3.1 mede HEIC × JPEG na mesma qualidade aparente; só troca se a
-  economia for clara e não complicar o export com fotos da Fase 5.
+  (`allowsExternalBinaryDataStorage`), então isso não muda. Continua JPEG: o HEIC economizaria uns 14 MB em 200 livros
+  (medição rápida de 16/12, ver o Histórico), o que não compensa complicar o export com fotos da Fase 5.
 - **Código de barras:** o leitor roda em todas as fotos, mas o EAN costuma ficar na contracapa, que o fluxo não fotografa. O ISBN
   virá sobretudo do OCR da ficha. A 3.6 mede quantas vezes o leitor acha algo; só então vale discutir uma foto da contracapa.
 - **Só em memória:** se o iOS encerrar o app durante o fluxo, o usuário recomeça.
@@ -1169,9 +1169,11 @@ alternativas reais no meio de uma parte: `/decidir`.
   - *Objetivo:* o livro ganha o tipo sem perder o que já está gravado no iPhone.
   - *Entra:* `TipoDeLivro`; `Livro.tipo` e `RascunhoLivro.tipo`; nova versão do modelo Core Data com migração leve; `tipo` no JSON v1
     (sempre gravado, ausente = `juridico`, desconhecido rejeita o arquivo; no Core Data, desconhecido = `juridico`); `FiltroBusca.tipo`;
-    `Picker` no Formulário e opção na tela Filtros; medição HEIC × JPEG.
+    `Picker` no Formulário e opção na tela Filtros; `.sqlite` fixo do modelo 1 gerado **antes** da versão 2 (16/12); "Dom Casmurro"
+    e "Os Sertões" como exemplos não jurídicos do `.ipa`.
   - *Fronteiras de teste:*
-    - migração, abrindo um banco gravado no modelo antigo: pega esquema incompatível; deixa passar volume e tempo de um banco real.
+    - migração, abrindo o `.sqlite` fixo do modelo 1 (estante, categoria, livro completo com sumário e foto pequena, livro só com
+      obrigatórios): pega esquema incompatível e dado perdido em qualquer entidade; deixa passar volume e tempo de um banco real.
     - leitura do JSON v1 (sem o campo, com valor desconhecido, ida e volta): pega perda de backup antigo; deixa passar arquivo de versão futura com outras mudanças.
     - `FiltroBusca` por tipo: pega livro errado no resultado; deixa passar a aparência da tela.
     - valor gravado desconhecido no Core Data: pega queda ao ler; deixa passar o motivo de o valor existir.
@@ -1394,3 +1396,5 @@ abre se o Ricardo escolher itens de "Adiado".
 | 06/11 | Fotos e OCR só em memória durante o fluxo; sem fila de pendentes (adiada) | "Tentar de novo" cobre a falha comum. Gravar rascunho em disco pede limpeza e estado novo para um caso raro; se o iOS encerrar o app, o usuário recomeça |
 | 06/11 | Adiados: colar texto, pré-preenchimento pela `descricao`, Google Books, sumário por foto em livro salvo, sugestão de categorias, estante pela CDDir, último livro escaneado, aviso de livro repetido. Revisa as linhas de 03/10 e 09/10 que os previam | Nenhum é necessário ao fluxo novo. `foto` e `googlebooks` ficam nos enums, porque o JSON v1 pode trazê-los |
 | 06/11 | Supabase CLI entra na 3.2. Revisa a linha de 07/10 ("só na Fase 4") | As Edge Functions vieram para a Fase 3 |
+| 16/12 | Migração do Core Data testada contra um `.sqlite` fixo, gerado com o modelo 1 antes da versão 2 e guardado nos testes (estante, categoria, um livro completo com sumário e foto pequena, um livro só com obrigatórios; sem WAL); não gerado no próprio teste a partir da versão 1 do bundle | Gerar no teste passaria se alguém editasse a versão 1 no lugar de criar outra, e o iPhone quebraria. Biblioteca completa porque a migração perde dado sem aviso. Foto pequena e sem WAL para o banco ser um arquivo só (foto grande vai para uma pasta externa) |
+| 16/12 | Foto do livro continua JPEG 0,8 a 1200 px; a medição HEIC × JPEG sai da 3.1. Revisa o item "Imagens" do plano de 06/11 e confirma a linha de 13/10 | Medição rápida no Mac (10 fotos, 1200 px): JPEG 197 KB, HEIC 126 KB em média, uns 14 MB a menos em 200 livros. Não é "economia clara" e o HEIC complica o export com fotos (Fase 5). Medir no iPhone na 3.6 descartado: a 3.6 já está cheia e a resposta dificilmente mudaria |
