@@ -51,6 +51,8 @@ struct Livro: Identifiable, Equatable {
     var cddirCaminho: [String]
     var urn: String?
     var origem: OrigemLivro
+    /// Jurídico ou geral; padrão `juridico` (ver `TipoDeLivro`).
+    var tipo: TipoDeLivro
     /// Etiqueta livre do usuário ("2ª de cima", "caixa azul").
     var prateleira: String?
     var categoriaIds: Set<UUID>
@@ -81,6 +83,7 @@ struct Livro: Identifiable, Equatable {
         cddirCaminho: [String] = [],
         urn: String? = nil,
         origem: OrigemLivro = .manual,
+        tipo: TipoDeLivro = .juridico,
         prateleira: String? = nil,
         categoriaIds: Set<UUID> = [],
         itensSumario: [ItemSumario] = [],
@@ -108,6 +111,7 @@ struct Livro: Identifiable, Equatable {
         self.cddirCaminho = cddirCaminho
         self.urn = urn
         self.origem = origem
+        self.tipo = tipo
         self.prateleira = prateleira
         self.categoriaIds = categoriaIds
         self.itensSumario = itensSumario

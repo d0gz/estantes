@@ -50,6 +50,8 @@ final class LivroMO: NSManagedObject {
     @NSManaged var urn: String?
     /// `OrigemLivro.rawValue`.
     @NSManaged var origem: String
+    /// `TipoDeLivro.rawValue` (desde a 3.1, modelo 2).
+    @NSManaged var tipo: String
     @NSManaged var prateleira: String?
     /// Fora da struct `Livro`; só o repositório lê e grava (Allows External Storage no modelo).
     @NSManaged var fotoMiniatura: Data?
