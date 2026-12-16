@@ -34,6 +34,9 @@ enum DadosDeExemplo {
     private static let cursoDeCivil = UUID(uuidString: "B0000000-0000-0000-0000-000000000006")!
     private static let licoesPreliminares = UUID(uuidString: "B0000000-0000-0000-0000-000000000007")!
     private static let teoriaPura = UUID(uuidString: "B0000000-0000-0000-0000-000000000008")!
+    // Não jurídicos (3.1): para ver o filtro por tipo no aparelho.
+    private static let domCasmurro = UUID(uuidString: "B0000000-0000-0000-0000-000000000009")!
+    private static let osSertoes = UUID(uuidString: "B0000000-0000-0000-0000-000000000010")!
 
     // Categorias: cores variadas, uma sem livros ("Ler depois") e livros com zero, uma e duas categorias.
     static let constitucional = Categoria(id: UUID(uuidString: "C0000000-0000-0000-0000-000000000001")!, nome: "Constitucional", cor: .vermelho)
@@ -51,6 +54,7 @@ enum DadosDeExemplo {
 
     /// Biblioteca pequena, com livros reais de direito, para as telas terem conteúdo plausível:
     /// duas prateleiras numeradas, dois tomos da mesma obra, um livro sem prateleira e uma estante vazia.
+    /// Dois clássicos em domínio público entram como não jurídicos (`tipo: .geral`), para o filtro por tipo.
     static let conteudo = ConteudoDaBiblioteca(
         estantes: [escritorio, sala, quarto],
         categorias: [constitucional, processo, civil, filosofia, lerDepois],
@@ -87,6 +91,22 @@ enum DadosDeExemplo {
                   colaboradores: [Colaborador(nome: "Bastos, Aurélio Wander", papel: "prefácio")],
                   editora: "Liber Juris", local: "Rio de Janeiro", edicao: "2.ª ed.",
                   serie: "Coleção estudos políticos constitucionais", ano: 1988, categoriaIds: [constitucional.id]),
+            Livro(id: domCasmurro, estanteId: sala.id, titulo: "Dom Casmurro",
+                  autores: ["Assis, Machado de"], editora: "Garnier", local: "Rio de Janeiro", ano: 1899, tipo: .geral,
+                  itensSumario: [
+                      ItemSumario(nivel: 1, numeracao: "Capítulo I", titulo: "Do título"),
+                      ItemSumario(nivel: 1, numeracao: "Capítulo II", titulo: "Do livro"),
+                      ItemSumario(nivel: 1, numeracao: "Capítulo III", titulo: "A denúncia"),
+                  ]),
+            Livro(id: osSertoes, estanteId: sala.id, titulo: "Os sertões",
+                  subtitulo: "Campanha de Canudos",
+                  autores: ["Cunha, Euclides da"], editora: "Laemmert", local: "Rio de Janeiro", ano: 1902, tipo: .geral,
+                  categoriaIds: [lerDepois.id],
+                  itensSumario: [
+                      ItemSumario(nivel: 1, titulo: "A terra"),
+                      ItemSumario(nivel: 1, titulo: "O homem"),
+                      ItemSumario(nivel: 1, titulo: "A luta"),
+                  ]),
         ]
     )
 

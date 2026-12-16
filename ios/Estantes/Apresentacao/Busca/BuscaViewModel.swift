@@ -65,16 +65,26 @@ final class BuscaViewModel: ObservableObject {
         estantes.first { $0.id == id }?.nome
     }
 
-    /// O "n" do chip "Filtros (n)": quantos dos filtros de texto da tela Filtros estão ligados (autor, editora, anos;
+    /// O "n" do chip "Filtros (n)": quantos filtros da tela Filtros estão ligados (autor, editora, anos e tipo;
     /// os dois anos contam como um). Lido do `preparado()`, para valer a mesma regra do motor
     /// ("em branco = sem filtro").
-    var quantidadeDeFiltrosDeTexto: Int {
+    var quantidadeDeFiltrosDaTela: Int {
         let preparado = filtro.preparado()
         return [
             !preparado.termosDoAutor.isEmpty,
             preparado.editora != nil,
             preparado.anoMinimo != nil || preparado.anoMaximo != nil,
+            preparado.tipo != nil,
         ].filter { $0 }.count
+    }
+
+    /// "Limpar estes filtros": desliga o que a tela Filtros mostra. Estantes e categorias são dos chips e ficam.
+    func limparFiltrosDaTela() {
+        filtro.autor = nil
+        filtro.editora = nil
+        filtro.anoMinimo = nil
+        filtro.anoMaximo = nil
+        filtro.tipo = nil
     }
 
     /// O ano de um campo da tela Filtros: só com 4 dígitos. Enquanto se digita "1972", o campo passa por "1",
