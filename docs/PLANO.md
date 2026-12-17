@@ -1186,6 +1186,13 @@ alternativas reais no meio de uma parte: `/decidir`.
     - ViewModel da tela Filtros (F6, 16/12: `quantidadeDeFiltrosDaTela`, `limparFiltrosDaTela`): pega tipo fora do "Filtros (n)" ou que sobra no
       "limpar", e estantes e categorias apagadas por engano; deixa passar a tela.
   - *Fora:* scanner, servidor, selo na lista.
+
+  **Onde paramos (16/12, 567 testes, PR #37 mergeado, CI do Xcode 26 verde):** 3.1 concluída. `.ipa` com exemplos gerado
+  na branch (run 49938809049) para o teste no iPhone, a fazer pelo Ricardo: instalar **por cima** do app (migração no banco
+  real: livros, sumários, categorias e fotos continuam), marcar um livro como "Não jurídico" no Formulário, filtrar na Busca
+  (Filtros → Tipo do livro, "Filtros (n)" e "Limpar") e carregar os exemplos (Dom Casmurro e Os sertões, não jurídicos).
+  Bugs do teste viram tarefas "3.1b". **Próximo: 3.2**, começando por `/clear` e `/decidir`; depende do Ricardo para as
+  fotos que faltam e a cota real do Gemini no AI Studio.
 - [ ] **3.2 Servidor primeiro**
   - *Objetivo:* saber, com números, se o Gemini lê os livros, antes de escrever telas.
   - *Entra:* binários do Deno e do Supabase CLI no Monterey (o Homebrew não funciona; conferir antes); script Vision → `avaliacao/ocr/`;
