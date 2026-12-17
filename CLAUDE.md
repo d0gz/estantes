@@ -66,7 +66,8 @@ nunca recalculado como o código calcula. Um teste e uma implementação por vez
 
 ## Fase atual
 Fase 3 — Identificação de livros e sumário: **replanejada em 06/11** (OCR da Apple + Gemini + revisão; LexML opcional; livros
-jurídicos e gerais). Próxima tarefa: 3.1 (tipo do livro), em "Checklists" no `docs/PLANO.md`. (Atualize esta linha ao abrir uma nova fase.)
+jurídicos e gerais). Concluída: 3.1 (tipo do livro: `TipoDeLivro`, modelo Core Data 2 com teste de migração contra `.sqlite` fixo,
+`tipo` no JSON v1, filtro e `Picker`; 567 testes; 16/12). Próxima tarefa: 3.2 (servidor primeiro), em "Checklists" no `docs/PLANO.md`. (Atualize esta linha ao abrir uma nova fase.)
 Fase 2 fechada (tag `fase-2`, guia em `docs/guias/fase-2.md`). Concluídas: 2.1 (entidades, porta e `ValidacaoSumario`), 2.2 (Core Data e repositório) e 2.3 (motor de busca:
 passos 1–6, 2.3b obras em vários volumes e 2.3i sondas — plural, volume/artigos no índice, correção de digitação,
 OU de reserva, peso do sumário 0,25; 224 testes; PR #22 mergeado), 2.4 (telas principais: lógica 2.4a–e e estilo de

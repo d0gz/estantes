@@ -173,7 +173,7 @@ final class BuscaViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.categorias(de: livro), [civil, penal])
     }
 
-    func testQuantidadeNaFolhaContaAutorEditoraEAnosComoUm() {
+    func testQuantidadeDaTelaContaAutorEditoraEAnosComoUm() {
         viewModel.filtro = FiltroBusca(autor: "Pontes", editora: "Borsoi", anoMinimo: 1954, anoMaximo: 1972)
         XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 3)
 
@@ -182,7 +182,7 @@ final class BuscaViewModelTests: XCTestCase {
     }
 
     // F6 da 3.1: o tipo fica na tela Filtros, então conta no "Filtros (n)" e sai no "Limpar estes filtros".
-    func testQuantidadeNaFolhaContaOTipo() {
+    func testQuantidadeDaTelaContaOTipo() {
         viewModel.filtro = FiltroBusca(tipo: .geral)
         XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 1)
 
@@ -205,7 +205,7 @@ final class BuscaViewModelTests: XCTestCase {
 
     // O `FiltroBusca` trata texto em branco como "sem filtro": o chip não pode dizer o contrário.
     // Estantes e categorias não contam: os chips delas mostram a seleção.
-    func testQuantidadeNaFolhaIgnoraTextoEmBrancoEOsChips() {
+    func testQuantidadeDaTelaIgnoraTextoEmBrancoEOsChips() {
         viewModel.filtro = FiltroBusca(autor: "  ", editora: "", estanteIds: [sala.id])
 
         XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 0)

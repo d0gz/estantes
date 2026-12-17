@@ -77,15 +77,13 @@ struct LivroFormularioView: View {
                 campo("Subtítulo", \.subtitulo, quebraLinha: true)
             }
 
-            Section {
+            Section("Tipo do livro") {
                 Picker("Tipo do livro", selection: $viewModel.rascunho.tipo) {
                     ForEach(TipoDeLivro.allCases, id: \.self) { tipo in
                         Text(tipo.nomeNaTela).tag(tipo)
                     }
                 }
                 .pickerStyle(.segmented)
-            } header: {
-                Text("Tipo do livro")
             }
 
             Section {
