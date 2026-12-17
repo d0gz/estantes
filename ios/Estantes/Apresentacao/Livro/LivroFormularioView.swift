@@ -77,6 +77,15 @@ struct LivroFormularioView: View {
                 campo("Subtítulo", \.subtitulo, quebraLinha: true)
             }
 
+            Section("Tipo do livro") {
+                Picker("Tipo do livro", selection: $viewModel.rascunho.tipo) {
+                    ForEach(TipoDeLivro.allCases, id: \.self) { tipo in
+                        Text(tipo.nomeNaTela).tag(tipo)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
             Section {
                 ForEach(viewModel.rascunho.autores.indices, id: \.self) { posicao in
                     // A vírgula separa o sobrenome, que o cabeçalho do Detalhe usa (regra ABNT).

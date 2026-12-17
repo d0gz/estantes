@@ -112,6 +112,7 @@ extension LivroMO {
             cddirCaminho: Self.lista(cddirCaminho, separador: FormatoPersistido.separadorCddir),
             urn: urn,
             origem: OrigemLivro(rawValue: origem) ?? .manual,
+            tipo: TipoDeLivro(rawValue: tipo) ?? .juridico,
             prateleira: prateleira,
             // Set<CategoriaMO> → [UUID] (o map devolve array) → Set<UUID>.
             categoriaIds: Set(categorias.map(\.id)),
@@ -148,6 +149,7 @@ extension LivroMO {
         cddirCaminho = livro.cddirCaminho.joined(separator: FormatoPersistido.separadorCddir)
         urn = livro.urn
         origem = livro.origem.rawValue
+        tipo = livro.tipo.rawValue
         prateleira = livro.prateleira
         adicionadoEm = livro.adicionadoEm
     }

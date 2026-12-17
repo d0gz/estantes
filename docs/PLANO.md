@@ -312,6 +312,8 @@ create index edicoes_obra on edicoes (obra_id);
   gravados em aparelho, então o `.xcdatamodeld` é editado direto e o JSON v1 já nasce com os campos novos.
   **Com migração desde a Fase 3** (já há dados no iPhone): nova versão do modelo + migração leve + teste que abre um banco do
   modelo antigo. No JSON v1, `tipo` é aditivo: sempre gravado, ausente = `juridico`, desconhecido rejeita o arquivo.
+  Compatível só para frente: um app anterior à 3.1 que importe um backup novo ignora o `tipo`, e os livros gerais voltam
+  jurídicos sem aviso (aceito: 1 ou 2 usuários com o mesmo app).
 - **Exportar/importar**: `.json` versionado `{"versao": 1, "categorias": [...], "estantes": [...]}`;
   cada livro leva `cddirCaminho`, `itensSumario` e os UUIDs das suas categorias. Via folha de
   compartilhar e seletor de arquivos; UUIDs permitem **mesclar** ou **substituir** (perguntar).
@@ -365,9 +367,9 @@ Só na biblioteca do usuário, no aparelho e offline. Tudo em `Dominio/Busca/`, 
     Consultas novas, escritas antes de medir: #26–#30 (plural ao contrário, "tomo xlviii", OU, e duas de risco inverso
     do peso do sumário). **Peso do sumário 0,5 → 0,25**: o plural tirou a parte estrutural da #11 e as de risco inverso
     não pioraram. Resultado: 29 de ajuste, todas em 1º (top 1, top 3, MRR e item = 1,000); pisos top 1 ≥ 0,96, MRR ≥ 0,98.
-- **Filtros** combináveis: autor, editora, faixa de anos, estante, prefixo de CDDir e categoria (chips coloridas).
+- **Filtros** combináveis: autor, editora, faixa de anos, estante, prefixo de CDDir, categoria (chips coloridas) e tipo do livro (3.1).
   Na tela (2.7): autor, editora e anos na tela Filtros; estantes nos chips; categorias na tela Categorias; o prefixo de
-  CDDir fica sem interface até haver livros com o dado (3.7 ou Fase 5). O tipo do livro entra na tela Filtros (3.1). O `volumeRotulo` aparece na linha pela `LinhaDoLivro`.
+  CDDir fica sem interface até haver livros com o dado (3.7 ou Fase 5). O tipo do livro fica na tela Filtros (3.1). O `volumeRotulo` aparece na linha pela `LinhaDoLivro`.
 - **Resultado**: livro · itens do sumário que casam, com a página · estante · prateleira.
 
 ### Interface
@@ -464,7 +466,8 @@ Só na biblioteca do usuário, no aparelho e offline. Tudo em `Dominio/Busca/`, 
   `textoSecundario` (nomes dos campos e títulos das seções), `Espaco` e a serifa do título. Campo vazio: nome e exemplo
   no placeholder ("Edição (ex.: 3.ª ed.)"); preenchido: o nome passa para cima, pequeno (`.caption`), entrando com a
   mola `suave` (resolve o "1965 sem dizer que é o ano"); escondido do VoiceOver, que lê o rótulo do `TextField`.
-  Título digitado em serifa (`Fonte.tituloLivroNaLista`). Título e subtítulo quebram linha (`axis: .vertical`), mas o
+  Título digitado em serifa (`Fonte.tituloLivroNaLista`). Logo abaixo de Título e Subtítulo, a seção "Tipo do livro" com `Picker`
+  segmentado Jurídico/Não jurídico (3.1). Título e subtítulo quebram linha (`axis: .vertical`), mas o
   Return (ou texto colado com linhas) vira espaço e fecha o teclado; ao salvar, o `RascunhoLivro` junta espaços e
   quebras repetidos num espaço só (todos os campos de texto). Autor com placeholder "Sobrenome, Nome" (o formato de
   que o cabeçalho do Detalhe tira o sobrenome). Sugestões de prateleira (linhas ↳) e erros em `Cor.perigo` como na
@@ -557,7 +560,8 @@ Só na biblioteca do usuário, no aparelho e offline. Tudo em `Dominio/Busca/`, 
     `books.vertical`; no OU, "sem: …" em `.caption`.
   - Avisos (E4): faixa com ícone, sem cartão — `wand.and.stars` na correção (com "Buscar exatamente" no `destaque`) e
     `text.magnifyingglass` no OU, em `textoSecundario`.
-  - Tela Filtros: `Form` nativo empurrado (como o Formulário), anos com regra e erro em `Cor.perigo` no rodapé.
+  - Tela Filtros: `Form` nativo empurrado (como o Formulário), anos com regra e erro em `Cor.perigo` no rodapé; depois dos anos,
+    a seção "Tipo do livro" com `Picker` segmentado Todos/Jurídico/Não jurídico (3.1).
 
 ### Forma de trabalho nas telas (2.4 em diante)
 
@@ -737,7 +741,7 @@ Ordem das tarefas: 2.1 entidades + porta ✅ · 2.2 Core Data ✅ · 2.3 normali
   - Telas: no Inicio, `BotaoDeBusca` (aparência da barra) numa pilha acima da lista (Q29) → tela empurrada **"Busca"**
     (`BuscaView`: campo próprio focado ao entrar, "Cancelar" à esquerda com o voltar escondido, `BuscaViewModel` novo a
     cada entrada). Dentro dela, cabeçalho fixo (campo + [Filtros (n)] [Categorias ▾] [estantes…], estantes só com 2 ou
-    mais), resultados, e as telas empurradas **Filtros** (autor, editora, anos de 4 dígitos; faixa invertida mostra o
+    mais), resultados, e as telas empurradas **Filtros** (autor, editora, anos de 4 dígitos, tipo do livro desde a 3.1; faixa invertida mostra o
     erro e esconde o voltar, pedido do Ricardo), **Categorias** (várias, OU) e o Detalhe. Busca a cada tecla pelo
     `.task(id: chave)`; a volta do Detalhe pede nova busca pela `chave` (`pedirNovaBusca`), sem correr em paralelo.
   - Linha: a `LinhaDoLivro` da Estante (com o volume/`volumeRotulo` do `textoDoVolume`) + chips de categoria (só
@@ -915,8 +919,9 @@ Nada é enviado antes do toque em "Identificar livro". A internet só entra ness
 - **Obrigatórios:** sem título ninguém salva; autor, editora e ano só são exigidos com `origem == manual`, e nos outros casos
   viram aviso (revisa 10/10: livro antigo sem ano obrigaria a inventar).
 - **Tipo do livro:** padrão `juridico` para livros já gravados e JSON sem o campo. Muda o prompt do Gemini, o passo do LexML (só
-  jurídico) e um filtro na busca. `Picker` no Formulário (padrão jurídico), Todos/Jurídico/Não jurídico na tela Filtros; nada no
-  Detalhe nem na lista.
+  jurídico) e um filtro na busca. `Picker` segmentado no Formulário, logo abaixo de Título e Subtítulo (padrão jurídico), e
+  Todos/Jurídico/Não jurídico na tela Filtros, depois dos anos ("Todos" = sem filtro); o "Filtros (n)" conta o tipo e o "Limpar
+  estes filtros" o desliga, sem mexer em estantes e categorias. Nada no Detalhe nem na lista.
 
 ### Câmera
 
@@ -934,8 +939,8 @@ ou com `xcrun simctl addmedia booted foto.jpg`.
 - **Cópia em memória:** uma por página, no maior dos dois tamanhos (1200 px ou o do Gemini, a medir na 3.2), e a outra deriva
   dela. Assim a estrela pode ir para qualquer foto, mesmo com a original já solta.
 - **Foto gravada:** só a foto do livro, a 1200 px / JPEG 0,8 (13/10). `fotoMiniatura` já usa armazenamento externo
-  (`allowsExternalBinaryDataStorage`), então isso não muda. A 3.1 mede HEIC × JPEG na mesma qualidade aparente; só troca se a
-  economia for clara e não complicar o export com fotos da Fase 5.
+  (`allowsExternalBinaryDataStorage`), então isso não muda. Continua JPEG: o HEIC economizaria uns 14 MB em 200 livros
+  (medição rápida de 16/12, ver o Histórico), o que não compensa complicar o export com fotos da Fase 5.
 - **Código de barras:** o leitor roda em todas as fotos, mas o EAN costuma ficar na contracapa, que o fluxo não fotografa. O ISBN
   virá sobretudo do OCR da ficha. A 3.6 mede quantas vezes o leitor acha algo; só então vale discutir uma foto da contracapa.
 - **Só em memória:** se o iOS encerrar o app durante o fluxo, o usuário recomeça.
@@ -1165,16 +1170,21 @@ alternativas reais no meio de uma parte: `/decidir`.
 
 **Fase 3**
 
-- [ ] **3.1 Tipo do livro**
+- [x] **3.1 Tipo do livro** (16/12; 567 testes)
   - *Objetivo:* o livro ganha o tipo sem perder o que já está gravado no iPhone.
   - *Entra:* `TipoDeLivro`; `Livro.tipo` e `RascunhoLivro.tipo`; nova versão do modelo Core Data com migração leve; `tipo` no JSON v1
     (sempre gravado, ausente = `juridico`, desconhecido rejeita o arquivo; no Core Data, desconhecido = `juridico`); `FiltroBusca.tipo`;
-    `Picker` no Formulário e opção na tela Filtros; medição HEIC × JPEG.
+    `Picker` no Formulário e opção na tela Filtros; `.sqlite` fixo do modelo 1 gerado **antes** da versão 2 (16/12); "Dom Casmurro"
+    e "Os sertões" como exemplos não jurídicos do `.ipa`.
   - *Fronteiras de teste:*
-    - migração, abrindo um banco gravado no modelo antigo: pega esquema incompatível; deixa passar volume e tempo de um banco real.
+    - migração, abrindo o `.sqlite` fixo do modelo 1 (estante, categoria, livro completo com sumário e foto pequena, livro só com
+      obrigatórios): pega esquema incompatível e dado perdido em qualquer entidade; deixa passar volume e tempo de um banco real.
     - leitura do JSON v1 (sem o campo, com valor desconhecido, ida e volta): pega perda de backup antigo; deixa passar arquivo de versão futura com outras mudanças.
     - `FiltroBusca` por tipo: pega livro errado no resultado; deixa passar a aparência da tela.
-    - valor gravado desconhecido no Core Data: pega queda ao ler; deixa passar o motivo de o valor existir.
+    - valor gravado desconhecido no Core Data (e ida e volta de `.geral`): pega queda ao ler e tipo não gravado; deixa passar o motivo de o valor existir.
+    - `RascunhoLivro` com tipo (F5, 16/12): pega livro novo sem o tipo escolhido e edição que perde o tipo; deixa passar a aparência do `Picker`.
+    - ViewModel da tela Filtros (F6, 16/12: `quantidadeDeFiltrosDaTela`, `limparFiltrosDaTela`): pega tipo fora do "Filtros (n)" ou que sobra no
+      "limpar", e estantes e categorias apagadas por engano; deixa passar a tela.
   - *Fora:* scanner, servidor, selo na lista.
 - [ ] **3.2 Servidor primeiro**
   - *Objetivo:* saber, com números, se o Gemini lê os livros, antes de escrever telas.
@@ -1394,3 +1404,5 @@ abre se o Ricardo escolher itens de "Adiado".
 | 06/11 | Fotos e OCR só em memória durante o fluxo; sem fila de pendentes (adiada) | "Tentar de novo" cobre a falha comum. Gravar rascunho em disco pede limpeza e estado novo para um caso raro; se o iOS encerrar o app, o usuário recomeça |
 | 06/11 | Adiados: colar texto, pré-preenchimento pela `descricao`, Google Books, sumário por foto em livro salvo, sugestão de categorias, estante pela CDDir, último livro escaneado, aviso de livro repetido. Revisa as linhas de 03/10 e 09/10 que os previam | Nenhum é necessário ao fluxo novo. `foto` e `googlebooks` ficam nos enums, porque o JSON v1 pode trazê-los |
 | 06/11 | Supabase CLI entra na 3.2. Revisa a linha de 07/10 ("só na Fase 4") | As Edge Functions vieram para a Fase 3 |
+| 16/12 | Migração do Core Data testada contra um `.sqlite` fixo, gerado com o modelo 1 antes da versão 2 e guardado nos testes (estante, categoria, um livro completo com sumário e foto pequena, um livro só com obrigatórios; sem WAL); não gerado no próprio teste a partir da versão 1 do bundle | Testa contra o banco que existe no aparelho: pega dado perdido e mudança que a migração leve não infere. Editar a versão 1 no lugar não quebraria o iPhone numa mudança leve: o Core Data guarda o modelo dentro do `.sqlite` (`Z_MODELCACHE`) e o usa como origem (experimento de 16/12: sem a tabela, erro 134130). A versão 2 continua por ser a prática da Apple, por manter o modelo 1 para o gerador e para uma migração futura com mapeamento. Biblioteca completa porque a migração perde dado sem aviso. Foto pequena e sem WAL para o banco ser um arquivo só (foto grande vai para uma pasta externa) |
+| 16/12 | Foto do livro continua JPEG 0,8 a 1200 px; a medição HEIC × JPEG sai da 3.1. Revisa o item "Imagens" do plano de 06/11 e confirma a linha de 13/10 | Medição rápida no Mac (10 fotos, 1200 px): JPEG 197 KB, HEIC 126 KB em média, uns 14 MB a menos em 200 livros. Não é "economia clara" e o HEIC complica o export com fotos (Fase 5). Medir no iPhone na 3.6 descartado: a 3.6 já está cheia e a resposta dificilmente mudaria |

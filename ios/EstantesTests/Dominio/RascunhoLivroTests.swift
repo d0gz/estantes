@@ -31,6 +31,43 @@ final class RascunhoLivroTests: XCTestCase {
         )
     }
 
+    // MARK: Tipo do livro (F5 da 3.1)
+
+    func testLivroNovoComecaJuridico() throws {
+        let livro = try XCTUnwrap(rascunhoMinimo().montar(sobre: nil))
+        XCTAssertEqual(livro.tipo, .juridico)
+    }
+
+    func testLivroNovoSaiComOTipoEscolhido() throws {
+        var rascunho = rascunhoMinimo()
+        rascunho.tipo = .geral
+
+        let livro = try XCTUnwrap(rascunho.montar(sobre: nil))
+
+        XCTAssertEqual(livro.tipo, .geral)
+    }
+
+    /// Pega o rascunho que não lê o tipo do livro editado: salvar sem mexer o devolveria jurídico.
+    func testEditarLivroGeralSemMexerNoTipoMantemGeral() throws {
+        var geral = livroCompleto()
+        geral.tipo = .geral
+
+        let salvo = try XCTUnwrap(RascunhoLivro(livro: geral).montar(sobre: geral))
+
+        XCTAssertEqual(salvo.tipo, .geral)
+    }
+
+    func testEditarETrocarOTipo() throws {
+        var geral = livroCompleto()
+        geral.tipo = .geral
+        var rascunho = RascunhoLivro(livro: geral)
+        rascunho.tipo = .juridico
+
+        let salvo = try XCTUnwrap(rascunho.montar(sobre: geral))
+
+        XCTAssertEqual(salvo.tipo, .juridico)
+    }
+
     // MARK: Novo livro
 
     func testRascunhoNovoComecaComUmCampoDeAutorVazio() {

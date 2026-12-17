@@ -47,7 +47,7 @@ struct ResultadosDaBuscaView<Cabecalho: View>: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Espaco.pequeno) {
                 Button(action: abrirFiltros) {
-                    let quantidade = busca.quantidadeDeFiltrosDeTexto
+                    let quantidade = busca.quantidadeDeFiltrosDaTela
                     Label(quantidade > 0 ? "Filtros (\(quantidade))" : "Filtros",
                           systemImage: quantidade > 0
                               ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")

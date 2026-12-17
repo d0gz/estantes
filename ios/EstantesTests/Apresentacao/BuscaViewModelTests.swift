@@ -173,20 +173,42 @@ final class BuscaViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.categorias(de: livro), [civil, penal])
     }
 
-    func testQuantidadeNaFolhaContaAutorEditoraEAnosComoUm() {
+    func testQuantidadeDaTelaContaAutorEditoraEAnosComoUm() {
         viewModel.filtro = FiltroBusca(autor: "Pontes", editora: "Borsoi", anoMinimo: 1954, anoMaximo: 1972)
-        XCTAssertEqual(viewModel.quantidadeDeFiltrosDeTexto, 3)
+        XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 3)
 
         viewModel.filtro = FiltroBusca(anoMaximo: 1972)
-        XCTAssertEqual(viewModel.quantidadeDeFiltrosDeTexto, 1)
+        XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 1)
+    }
+
+    // F6 da 3.1: o tipo fica na tela Filtros, então conta no "Filtros (n)" e sai no "Limpar estes filtros".
+    func testQuantidadeDaTelaContaOTipo() {
+        viewModel.filtro = FiltroBusca(tipo: .geral)
+        XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 1)
+
+        viewModel.filtro = FiltroBusca(autor: "Machado", tipo: .geral)
+        XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 2)
+    }
+
+    /// Estantes e categorias são dos chips, não da tela Filtros: continuam marcadas.
+    func testLimparFiltrosDaTelaTiraTextoAnosETipoMasNaoOsChips() {
+        let categoria = UUID()
+        viewModel.filtro = FiltroBusca(
+            autor: "Machado", editora: "Garnier", anoMinimo: 1890, anoMaximo: 1900,
+            estanteIds: [sala.id], categoriaIds: [categoria], tipo: .geral
+        )
+
+        viewModel.limparFiltrosDaTela()
+
+        XCTAssertEqual(viewModel.filtro, FiltroBusca(estanteIds: [sala.id], categoriaIds: [categoria]))
     }
 
     // O `FiltroBusca` trata texto em branco como "sem filtro": o chip não pode dizer o contrário.
     // Estantes e categorias não contam: os chips delas mostram a seleção.
-    func testQuantidadeNaFolhaIgnoraTextoEmBrancoEOsChips() {
+    func testQuantidadeDaTelaIgnoraTextoEmBrancoEOsChips() {
         viewModel.filtro = FiltroBusca(autor: "  ", editora: "", estanteIds: [sala.id])
 
-        XCTAssertEqual(viewModel.quantidadeDeFiltrosDeTexto, 0)
+        XCTAssertEqual(viewModel.quantidadeDeFiltrosDaTela, 0)
     }
 
     func testCarregarOpcoesTrazAsEstantesEAsCategoriasDosChips() async throws {

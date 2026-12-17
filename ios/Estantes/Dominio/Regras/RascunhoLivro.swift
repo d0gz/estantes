@@ -44,6 +44,8 @@ struct RascunhoLivro: Equatable {
     var artigosInicio = ""
     var artigosFim = ""
     var prateleira = ""
+    /// Jurídico ou geral (o `Picker` do formulário); livro novo começa jurídico.
+    var tipo: TipoDeLivro = .juridico
 
     /// Rascunho de um livro novo, já na estante de onde o usuário partiu.
     init(estanteId: UUID) {
@@ -70,6 +72,7 @@ struct RascunhoLivro: Equatable {
         artigosInicio = livro.artigosInicio.map(String.init) ?? ""
         artigosFim = livro.artigosFim.map(String.init) ?? ""
         prateleira = livro.prateleira ?? ""
+        tipo = livro.tipo
     }
 
     /// Os problemas de cada campo; vazio quando o rascunho pode virar um `Livro`.
@@ -128,6 +131,7 @@ struct RascunhoLivro: Equatable {
         livro.artigosInicio = Self.numero(artigosInicio).valor
         livro.artigosFim = Self.numero(artigosFim).valor
         livro.prateleira = Normalizacao.textoLimpo(prateleira)
+        livro.tipo = tipo
         return livro
     }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A tela "Filtros" da busca: os filtros que pedem texto (autor, editora, anos), ligados direto ao filtro, então a
+/// A tela "Filtros" da busca: autor, editora, anos e tipo do livro, ligados direto ao filtro, então a
 /// lista já está atualizada na volta. Empurrada pela "Busca", como o Detalhe, para a busca continuar como ficou.
 /// Estantes e categorias ficam nos chips (Categorias numa tela própria), e a CDDir fica fora até haver livros com ela.
 struct FiltrosDaBuscaView: View {
@@ -43,10 +43,18 @@ struct FiltrosDaBuscaView: View {
                     Text("Só \"De\": desse ano em diante. Só \"Até\": até esse ano. Os dois anos entram no intervalo.")
                 }
             }
+            Section("Tipo do livro") {
+                Picker("Tipo do livro", selection: $busca.filtro.tipo) {
+                    Text("Todos").tag(TipoDeLivro?.none)
+                    ForEach(TipoDeLivro.allCases, id: \.self) { tipo in
+                        Text(tipo.nomeNaTela).tag(TipoDeLivro?.some(tipo))
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
             Section {
                 Button("Limpar estes filtros", role: .destructive) {
-                    busca.filtro.autor = nil
-                    busca.filtro.editora = nil
+                    busca.limparFiltrosDaTela()
                     anoInicial = ""
                     anoFinal = ""
                 }

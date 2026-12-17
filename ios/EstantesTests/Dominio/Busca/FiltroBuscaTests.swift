@@ -43,12 +43,13 @@ final class FiltroBuscaTests: XCTestCase {
         "estanteIds": FiltroBusca(estanteIds: [estante2]),
         "prefixoCDDir": FiltroBusca(prefixoCDDir: "342"),
         "categoriaIds": FiltroBusca(categoriaIds: [civil]),
+        "tipo": FiltroBusca(tipo: .geral),
     ]
 
     /// `estaVazio` e `aceita` repetem a regra "em branco = sem filtro": se uma dimensão nova entrar
     /// num e não no outro, o motor pularia um filtro ligado (ou aplicaria um desligado).
     func testCadaDimensaoLigadaDeixaDeEstarVazioERecusaLivro() {
-        XCTAssertEqual(umFiltroPorDimensao.count, 7)
+        XCTAssertEqual(umFiltroPorDimensao.count, 8)
         for (dimensao, filtro) in umFiltroPorDimensao {
             XCTAssertFalse(filtro.estaVazio, dimensao)
             XCTAssertFalse(filtro.aceita(livroCompleto), dimensao)
@@ -159,6 +160,25 @@ final class FiltroBuscaTests: XCTestCase {
         XCTAssertFalse(FiltroBusca(categoriaIds: [penal]).aceita(livroSemDados))
     }
 
+    // MARK: - Tipo do livro (F3 da 3.1)
+
+    func testTipoAceitaSoOEscolhido() {
+        let geral = Livro(estanteId: estante1, titulo: "Dom Casmurro", tipo: .geral)
+
+        XCTAssertTrue(FiltroBusca(tipo: .juridico).aceita(livroCompleto))
+        XCTAssertFalse(FiltroBusca(tipo: .juridico).aceita(geral))
+        XCTAssertTrue(FiltroBusca(tipo: .geral).aceita(geral))
+        XCTAssertFalse(FiltroBusca(tipo: .geral).aceita(livroCompleto))
+    }
+
+    /// "Todos" na tela: sem tipo escolhido, os dois passam.
+    func testSemTipoAceitaOsDois() {
+        let geral = Livro(estanteId: estante1, titulo: "Dom Casmurro", tipo: .geral)
+
+        XCTAssertTrue(FiltroBusca(tipo: nil).aceita(geral))
+        XCTAssertTrue(FiltroBusca(tipo: nil).aceita(livroCompleto))
+    }
+
     // MARK: - Combinação
 
     func testDimensoesCombinamComE() {
@@ -169,7 +189,8 @@ final class FiltroBuscaTests: XCTestCase {
             anoMaximo: 2020,
             estanteIds: [estante1],
             prefixoCDDir: "341",
-            categoriaIds: [penal]
+            categoriaIds: [penal],
+            tipo: .juridico
         )
         XCTAssertTrue(passaEmTudo.aceita(livroCompleto))
 
@@ -182,6 +203,7 @@ final class FiltroBuscaTests: XCTestCase {
             "estanteIds": { $0.estanteIds = [self.estante2] },
             "prefixoCDDir": { $0.prefixoCDDir = "342" },
             "categoriaIds": { $0.categoriaIds = [self.civil] },
+            "tipo": { $0.tipo = .geral },
         ]
         for (dimensao, falhar) in falhas {
             var filtro = passaEmTudo
